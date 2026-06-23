@@ -1,0 +1,1251 @@
+basePath: /api/v1
+definitions:
+  activitylog.ActivityLogResponse:
+    properties:
+      action_type:
+        $ref: '#/definitions/repository.LogActionType'
+      created_at:
+        type: string
+      details:
+        additionalProperties: true
+        type: object
+      entity_id:
+        type: string
+      entity_type:
+        $ref: '#/definitions/repository.LogEntityType'
+      id:
+        type: string
+      user_id:
+        type: string
+      user_name:
+        type: string
+    type: object
+  auth.LoginRequest:
+    properties:
+      email:
+        example: exo@local.host
+        type: string
+      password:
+        example: password
+        type: string
+    required:
+    - email
+    - password
+    type: object
+  auth.LoginResponse:
+    properties:
+      expired_at:
+        type: string
+      profile:
+        $ref: '#/definitions/auth.ProfileResponse'
+      refresh_token:
+        type: string
+      token:
+        type: string
+    type: object
+  auth.ProfileResponse:
+    properties:
+      avatar:
+        type: string
+        x-nullable: "true"
+      created_at:
+        example: "2026-06-22T17:12:24.663125+07:00"
+        type: string
+      deleted_at:
+        type: string
+      email:
+        example: admin@example.com
+        type: string
+      id:
+        example: 019eeed1-25d5-75ef-957f-b65ac2084658
+        type: string
+      is_active:
+        example: true
+        type: boolean
+      role:
+        allOf:
+        - $ref: '#/definitions/repository.UserRole'
+        example: admin
+      updated_at:
+        example: "2026-06-22T17:12:24.663125+07:00"
+        type: string
+      username:
+        example: admin
+        type: string
+    type: object
+  auth.RegisterRequest:
+    properties:
+      email:
+        example: exo@local.host
+        type: string
+      password:
+        example: password
+        maxLength: 32
+        minLength: 8
+        type: string
+      role:
+        allOf:
+        - $ref: '#/definitions/repository.UserRole'
+        enum:
+        - admin
+        - manager
+        - cashier
+        example: admin
+      username:
+        example: exo
+        maxLength: 32
+        minLength: 3
+        type: string
+    required:
+    - email
+    - password
+    - role
+    - username
+    type: object
+  auth.UpdatePasswordRequest:
+    properties:
+      new_password:
+        example: password
+        maxLength: 32
+        minLength: 8
+        type: string
+      old_password:
+        example: password
+        maxLength: 32
+        minLength: 8
+        type: string
+    required:
+    - new_password
+    - old_password
+    type: object
+  common.FieldError:
+    properties:
+      condition:
+        example: email
+        type: string
+      field:
+        example: email
+        type: string
+      message:
+        example: email must be a valid email address
+        type: string
+    type: object
+  common.JsonBadRequest:
+    description: Bad request response
+    properties:
+      code:
+        example: 400
+        type: integer
+      error:
+        example: Invalid user ID format
+        type: string
+      message:
+        example: Bad Request
+        type: string
+    type: object
+  common.JsonConflict:
+    description: Conflict response
+    properties:
+      code:
+        example: 409
+        type: integer
+      error:
+        example: email already exists
+        type: string
+      message:
+        example: Conflict
+        type: string
+    type: object
+  common.JsonForbidden:
+    description: Forbidden response
+    properties:
+      code:
+        example: 403
+        type: integer
+      error:
+        example: You are not authorized to change user roles
+        type: string
+      message:
+        example: Forbidden
+        type: string
+    type: object
+  common.JsonInternalServer:
+    description: Internal server error response
+    properties:
+      code:
+        example: 500
+        type: integer
+      error:
+        example: something went wrong
+        type: string
+      message:
+        example: Internal Server Error
+        type: string
+    type: object
+  common.JsonNotFound:
+    description: Not found response
+    properties:
+      code:
+        example: 404
+        type: integer
+      error:
+        example: user not found
+        type: string
+      message:
+        example: Not Found
+        type: string
+    type: object
+  common.JsonPaging:
+    description: Success response with pagination
+    properties:
+      code:
+        example: 200
+        type: integer
+      data: {}
+      message:
+        example: success
+        type: string
+      paging:
+        $ref: '#/definitions/pagination.Pagination'
+    type: object
+  common.JsonSuccess:
+    description: Success response with data
+    properties:
+      code:
+        example: 200
+        type: integer
+      data: {}
+      message:
+        example: success
+        type: string
+    type: object
+  common.JsonUnauthorized:
+    description: Unauthorized response
+    properties:
+      code:
+        example: 401
+        type: integer
+      error:
+        example: missing or invalid token
+        type: string
+      message:
+        example: Unauthorized
+        type: string
+    type: object
+  common.JsonValidation:
+    description: Validation failed response
+    properties:
+      code:
+        example: 400
+        type: integer
+      errors:
+        items:
+          $ref: '#/definitions/common.FieldError'
+        type: array
+      message:
+        example: Validation Failed
+        type: string
+    type: object
+  pagination.Pagination:
+    properties:
+      current_page:
+        type: integer
+      per_page:
+        type: integer
+      total_data:
+        type: integer
+      total_page:
+        type: integer
+    type: object
+  repository.LogActionType:
+    enum:
+    - CREATE
+    - UPDATE
+    - DELETE
+    - CANCEL
+    - APPLY_PROMOTION
+    - PROCESS_PAYMENT
+    - REGISTER
+    - UPDATE_PASSWORD
+    - UPDATE_AVATAR
+    - LOGIN_SUCCESS
+    - LOGIN_FAILED
+    type: string
+    x-enum-varnames:
+    - LogActionTypeCREATE
+    - LogActionTypeUPDATE
+    - LogActionTypeDELETE
+    - LogActionTypeCANCEL
+    - LogActionTypeAPPLYPROMOTION
+    - LogActionTypePROCESSPAYMENT
+    - LogActionTypeREGISTER
+    - LogActionTypeUPDATEPASSWORD
+    - LogActionTypeUPDATEAVATAR
+    - LogActionTypeLOGINSUCCESS
+    - LogActionTypeLOGINFAILED
+  repository.LogEntityType:
+    enum:
+    - PRODUCT
+    - CATEGORY
+    - PROMOTION
+    - ORDER
+    - USER
+    type: string
+    x-enum-varnames:
+    - LogEntityTypePRODUCT
+    - LogEntityTypeCATEGORY
+    - LogEntityTypePROMOTION
+    - LogEntityTypeORDER
+    - LogEntityTypeUSER
+  repository.UserRole:
+    enum:
+    - admin
+    - cashier
+    - manager
+    type: string
+    x-enum-varnames:
+    - UserRoleAdmin
+    - UserRoleCashier
+    - UserRoleManager
+  user.CreateUserRequest:
+    properties:
+      email:
+        example: admin@example.com
+        maxLength: 100
+        type: string
+      is_active:
+        example: true
+        type: boolean
+      password:
+        example: password
+        maxLength: 100
+        minLength: 6
+        type: string
+      role:
+        allOf:
+        - $ref: '#/definitions/repository.UserRole'
+        enum:
+        - admin
+        - manager
+        - cashier
+        example: admin
+      username:
+        example: admin
+        maxLength: 50
+        minLength: 3
+        type: string
+    required:
+    - email
+    - password
+    - role
+    - username
+    type: object
+  user.ProfileResponse:
+    properties:
+      avatar:
+        type: string
+        x-nullable: "true"
+      created_at:
+        example: "2026-06-22T17:12:24.663125+07:00"
+        type: string
+      deleted_at:
+        type: string
+      email:
+        example: admin@example.com
+        type: string
+      id:
+        example: 019eeed1-25d5-75ef-957f-b65ac2084658
+        type: string
+      is_active:
+        example: true
+        type: boolean
+      role:
+        allOf:
+        - $ref: '#/definitions/repository.UserRole'
+        example: admin
+      updated_at:
+        example: "2026-06-22T17:12:24.663125+07:00"
+        type: string
+      username:
+        example: admin
+        type: string
+    type: object
+  user.UpdateUserRequest:
+    properties:
+      email:
+        example: admin@example.com
+        maxLength: 100
+        type: string
+      is_active:
+        example: true
+        type: boolean
+      role:
+        allOf:
+        - $ref: '#/definitions/repository.UserRole'
+        enum:
+        - admin
+        - manager
+        - cashier
+        example: admin
+      username:
+        example: admin
+        maxLength: 50
+        minLength: 3
+        type: string
+    type: object
+host: localhost:8000
+info:
+  contact: {}
+  description: Go-Starter
+  title: Go-Starter
+  version: "1.0"
+paths:
+  /activity-logs:
+    get:
+      consumes:
+      - application/json
+      description: 'Get a list of activity logs with filtering and pagination (Roles:
+        admin)'
+      parameters:
+      - default: 1
+        description: Page number
+        in: query
+        name: page
+        type: integer
+      - default: 10
+        description: Items per page
+        in: query
+        name: limit
+        type: integer
+      - description: Search term
+        in: query
+        name: search
+        type: string
+      - description: Start date (YYYY-MM-DD)
+        in: query
+        name: start_date
+        type: string
+      - description: End date (YYYY-MM-DD)
+        in: query
+        name: end_date
+        type: string
+      - description: User ID
+        format: uuid
+        in: query
+        name: user_id
+        type: string
+      - description: Entity Type
+        enum:
+        - PRODUCT
+        - CATEGORY
+        - PROMOTION
+        - ORDER
+        - USER
+        in: query
+        name: entity_type
+        type: string
+      - description: Action Type
+        enum:
+        - CREATE
+        - UPDATE
+        - DELETE
+        - CANCEL
+        - APPLY_PROMOTION
+        - PROCESS_PAYMENT
+        - REGISTER
+        - UPDATE_PASSWORD
+        - UPDATE_AVATAR
+        - LOGIN_SUCCESS
+        - LOGIN_FAILED
+        in: query
+        name: action_type
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/common.JsonPaging'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/activitylog.ActivityLogResponse'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/common.JsonValidation'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/common.JsonUnauthorized'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/common.JsonForbidden'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/common.JsonNotFound'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/common.JsonConflict'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/common.JsonInternalServer'
+      summary: Get activity logs
+      tags:
+      - ActivityLogs
+      x-roles:
+      - admin
+  /auth/login:
+    post:
+      consumes:
+      - application/json
+      description: 'Authenticate user and return access/refresh tokens via cookies
+        and response body (Roles: public)'
+      parameters:
+      - description: Login credentials
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/auth.LoginRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: login successfully
+          schema:
+            allOf:
+            - $ref: '#/definitions/common.JsonSuccess'
+            - properties:
+                data:
+                  $ref: '#/definitions/auth.LoginResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/common.JsonValidation'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/common.JsonUnauthorized'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/common.JsonForbidden'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/common.JsonNotFound'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/common.JsonConflict'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/common.JsonInternalServer'
+      summary: Login
+      tags:
+      - Auth
+  /auth/logout:
+    post:
+      consumes:
+      - application/json
+      description: 'Clear access and refresh token cookies (Roles: authenticated)'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: successfully logged out
+          schema:
+            allOf:
+            - $ref: '#/definitions/common.JsonSuccess'
+            - properties:
+                data:
+                  type: object
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/common.JsonValidation'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/common.JsonUnauthorized'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/common.JsonForbidden'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/common.JsonNotFound'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/common.JsonConflict'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/common.JsonInternalServer'
+      summary: Logout
+      tags:
+      - Auth
+      x-roles:
+      - admin
+      - manager
+      - cashier
+  /auth/me:
+    get:
+      consumes:
+      - application/json
+      description: 'Get detailed profile information for the authenticated user session
+        (Roles: authenticated)'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: profile retrieved successfully
+          schema:
+            allOf:
+            - $ref: '#/definitions/common.JsonSuccess'
+            - properties:
+                data:
+                  $ref: '#/definitions/auth.ProfileResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/common.JsonValidation'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/common.JsonUnauthorized'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/common.JsonForbidden'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/common.JsonNotFound'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/common.JsonConflict'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/common.JsonInternalServer'
+      summary: Get current profile
+      tags:
+      - Auth
+      x-roles:
+      - admin
+      - manager
+      - cashier
+  /auth/me/avatar:
+    put:
+      consumes:
+      - multipart/form-data
+      description: 'Upload and update the profile picture for the current user (Roles:
+        authenticated)'
+      parameters:
+      - description: Avatar image file
+        in: formData
+        name: avatar
+        required: true
+        type: file
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: avatar updated successfully
+          schema:
+            allOf:
+            - $ref: '#/definitions/common.JsonSuccess'
+            - properties:
+                data:
+                  $ref: '#/definitions/auth.ProfileResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/common.JsonValidation'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/common.JsonUnauthorized'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/common.JsonForbidden'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/common.JsonNotFound'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/common.JsonConflict'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/common.JsonInternalServer'
+      summary: Update avatar
+      tags:
+      - Auth
+      x-roles:
+      - admin
+      - manager
+      - cashier
+  /auth/me/password:
+    put:
+      consumes:
+      - application/json
+      description: 'Update the password for the current user session (Roles: authenticated)'
+      parameters:
+      - description: Password update details
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/auth.UpdatePasswordRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: password updated successfully
+          schema:
+            allOf:
+            - $ref: '#/definitions/common.JsonSuccess'
+            - properties:
+                data:
+                  type: object
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/common.JsonValidation'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/common.JsonUnauthorized'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/common.JsonForbidden'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/common.JsonNotFound'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/common.JsonConflict'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/common.JsonInternalServer'
+      summary: Update password
+      tags:
+      - Auth
+      x-roles:
+      - admin
+      - manager
+      - cashier
+  /auth/refresh:
+    post:
+      consumes:
+      - application/json
+      description: 'Issue a new access token using a valid refresh token cookie (Roles:
+        public/authenticated)'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: token refreshed successfully
+          schema:
+            allOf:
+            - $ref: '#/definitions/common.JsonSuccess'
+            - properties:
+                data:
+                  $ref: '#/definitions/auth.LoginResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/common.JsonValidation'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/common.JsonUnauthorized'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/common.JsonForbidden'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/common.JsonNotFound'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/common.JsonConflict'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/common.JsonInternalServer'
+      summary: Refresh token
+      tags:
+      - Auth
+  /auth/register:
+    post:
+      consumes:
+      - application/json
+      description: 'Register a new user with a specific role (Roles: admin)'
+      parameters:
+      - description: New user details
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/auth.RegisterRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: registered successfully
+          schema:
+            allOf:
+            - $ref: '#/definitions/common.JsonSuccess'
+            - properties:
+                data:
+                  $ref: '#/definitions/auth.ProfileResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/common.JsonValidation'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/common.JsonUnauthorized'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/common.JsonForbidden'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/common.JsonNotFound'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/common.JsonConflict'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/common.JsonInternalServer'
+      summary: Add new user
+      tags:
+      - Auth
+      x-roles:
+      - admin
+  /users:
+    get:
+      consumes:
+      - application/json
+      description: 'Retrieve a list of users with pagination, filtering, and sorting
+        (Roles: admin, manager, cashier)'
+      parameters:
+      - default: 1
+        description: Page number (default 1)
+        in: query
+        name: page
+        type: integer
+      - default: 10
+        description: Items per page (default 10)
+        in: query
+        name: limit
+        type: integer
+      - description: Search by username or email
+        in: query
+        name: search
+        type: string
+      - description: Filter by User Role
+        enum:
+        - admin
+        - cashier
+        - manager
+        in: query
+        name: role
+        type: string
+      - description: Filter by Active Status
+        in: query
+        name: is_active
+        type: boolean
+      - description: Filter by Account Status
+        enum:
+        - active
+        - deleted
+        - all
+        in: query
+        name: status
+        type: string
+      - description: Sort by column
+        enum:
+        - created_at
+        - username
+        in: query
+        name: sortBy
+        type: string
+      - description: Sort direction
+        enum:
+        - asc
+        - desc
+        in: query
+        name: sortOrder
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/common.JsonPaging'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/user.ProfileResponse'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/common.JsonValidation'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/common.JsonUnauthorized'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/common.JsonForbidden'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/common.JsonNotFound'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/common.JsonConflict'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/common.JsonInternalServer'
+      security:
+      - Bearer: []
+      summary: Get all users
+      tags:
+      - Users
+      x-roles:
+      - admin
+      - manager
+      - cashier
+    post:
+      consumes:
+      - application/json
+      description: 'Create a new user account (Roles: admin)'
+      parameters:
+      - description: New user details
+        in: body
+        name: user
+        required: true
+        schema:
+          $ref: '#/definitions/user.CreateUserRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: user created successfully
+          schema:
+            allOf:
+            - $ref: '#/definitions/common.JsonSuccess'
+            - properties:
+                data:
+                  $ref: '#/definitions/user.ProfileResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/common.JsonValidation'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/common.JsonUnauthorized'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/common.JsonForbidden'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/common.JsonNotFound'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/common.JsonConflict'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/common.JsonInternalServer'
+      security:
+      - Bearer: []
+      summary: Create user
+      tags:
+      - Users
+      x-roles:
+      - admin
+  /users/{id}:
+    delete:
+      consumes:
+      - application/json
+      description: 'Hard delete a user from the system by their ID (Roles: admin)'
+      parameters:
+      - description: User ID
+        format: uuid
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: user deleted successfully
+          schema:
+            allOf:
+            - $ref: '#/definitions/common.JsonSuccess'
+            - properties:
+                data:
+                  type: object
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/common.JsonValidation'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/common.JsonUnauthorized'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/common.JsonForbidden'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/common.JsonNotFound'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/common.JsonConflict'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/common.JsonInternalServer'
+      security:
+      - Bearer: []
+      summary: Delete user
+      tags:
+      - Users
+      x-roles:
+      - admin
+    get:
+      consumes:
+      - application/json
+      description: 'Retrieve detailed profile for a specific user by their ID (Roles:
+        admin, manager)'
+      parameters:
+      - description: User ID
+        format: uuid
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: user retrieved successfully
+          schema:
+            allOf:
+            - $ref: '#/definitions/common.JsonSuccess'
+            - properties:
+                data:
+                  $ref: '#/definitions/user.ProfileResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/common.JsonValidation'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/common.JsonUnauthorized'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/common.JsonForbidden'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/common.JsonNotFound'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/common.JsonConflict'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/common.JsonInternalServer'
+      security:
+      - Bearer: []
+      summary: Get user by ID
+      tags:
+      - Users
+      x-roles:
+      - admin
+      - manager
+    put:
+      consumes:
+      - application/json
+      description: 'Update details of an existing user account (Roles: admin)'
+      parameters:
+      - description: User ID
+        format: uuid
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: User update details
+        in: body
+        name: user
+        required: true
+        schema:
+          $ref: '#/definitions/user.UpdateUserRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: user updated successfully
+          schema:
+            allOf:
+            - $ref: '#/definitions/common.JsonSuccess'
+            - properties:
+                data:
+                  $ref: '#/definitions/user.ProfileResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/common.JsonValidation'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/common.JsonUnauthorized'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/common.JsonForbidden'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/common.JsonNotFound'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/common.JsonConflict'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/common.JsonInternalServer'
+      security:
+      - Bearer: []
+      summary: Update user
+      tags:
+      - Users
+      x-roles:
+      - admin
+  /users/{id}/toggle-status:
+    post:
+      consumes:
+      - application/json
+      description: 'Toggle the is_active status of a user (Roles: admin)'
+      parameters:
+      - description: User ID
+        format: uuid
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: user status toggled successfully
+          schema:
+            allOf:
+            - $ref: '#/definitions/common.JsonSuccess'
+            - properties:
+                data:
+                  type: object
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/common.JsonValidation'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/common.JsonUnauthorized'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/common.JsonForbidden'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/common.JsonNotFound'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/common.JsonConflict'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/common.JsonInternalServer'
+      security:
+      - Bearer: []
+      summary: Toggle user status
+      tags:
+      - Users
+      x-roles:
+      - admin
+securityDefinitions:
+  Bearer:
+    description: Type "Bearer" followed by a space and JWT token.
+    in: header
+    name: Authorization
+    type: apiKey
+swagger: "2.0"
